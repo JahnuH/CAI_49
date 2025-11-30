@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.db
+backend/audio_cache/
+.vscode/
+notes.txt
+.env

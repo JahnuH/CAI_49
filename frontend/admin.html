@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css?v=2.0.1">
+    <link rel="stylesheet" href="css/admin.css?v=3.0.5">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <nav class="fixed w-full top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <a href="index.html" class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="text-3xl sm:text-4xl font-bold">RTE</div>
+                    <div>
+                        <span class="text-xl sm:text-2xl font-bold text-white">Smart Admin</span>
+                        <p class="text-xs text-gray-400 hidden sm:block">Automated Control Panel</p>
+                    </div>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <button onclick="AuthManager.logout()" class="glass px-3 sm:px-4 py-2 rounded-full text-white text-xs sm:text-base font-semibold hover:bg-red-500 hover:bg-opacity-20 flex items-center space-x-2">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="relative z-10 pt-24 pb-12">
+        <div class="container mx-auto px-6">
+            
+            <!-- Dashboard Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+                <div class="stat-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="train" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-blue-400"></i>
+                    <div class="text-2xl sm:text-3xl font-bold text-blue-400" id="statTotalTrains">-</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Total Trains</div>
+                </div>
+                <div class="stat-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-red-400"></i>
+                    <div class="text-2xl sm:text-3xl font-bold text-red-400" id="statDelayed">-</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Delayed</div>
+                </div>
+                <div class="stat-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="megaphone" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-green-400"></i>
+                    <div class="text-2xl sm:text-3xl font-bold text-green-400" id="statAnnouncements">-</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Announcements</div>
+                </div>
+                <div class="stat-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="activity" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-green-400"></i>
+                    <div class="text-lg sm:text-xl font-bold text-green-400">ACTIVE</div>
+                    <div class="text-xs sm:text-sm text-gray-400">System Status</div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="glass rounded-xl sm:rounded-2xl p-2 mb-6 sm:mb-8 overflow-x-auto">
+                <div class="flex space-x-2 min-w-max sm:min-w-0">
+                    <button class="tab-button active px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="smart">
+                        <i data-lucide="cpu" class="w-4 h-4"></i><span>Smart Actions</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="trains">
+                        <i data-lucide="train" class="w-4 h-4"></i><span>Live Trains</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="sos">
+                        <i data-lucide="alert-octagon" class="w-4 h-4"></i><span>SOS Alerts</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="quick">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i><span>Quick Announce</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="notices">
+                        <i data-lucide="bell" class="w-4 h-4"></i><span>Notices</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="users">
+                        <i data-lucide="users" class="w-4 h-4"></i><span>Users</span>
+                    </button>
+                    <button class="tab-button px-4 sm:px-6 py-3 sm:py-4 rounded-xl font-semibold transition text-sm sm:text-base whitespace-nowrap flex items-center space-x-2" data-tab="history">
+                        <i data-lucide="clock" class="w-4 h-4"></i><span>History</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Smart Actions Tab -->
+            <div id="smartTab" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                    <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                        <div class="flex items-center justify-between mb-4 sm:mb-6">
+                            <h2 class="text-xl sm:text-2xl font-bold flex items-center space-x-2">
+                                <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400"></i>
+                                <span>Smart Suggestions</span>
+                            </h2>
+                            <span class="text-xs text-gray-400" id="suggestCount">Loading...</span>
+                        </div>
+                        <div id="suggestionsList" class="space-y-3 max-h-[500px] sm:max-h-[600px] overflow-y-auto">
+                            <div class="text-center text-gray-400 py-8">
+                                <i data-lucide="loader" class="w-6 h-6 animate-spin mx-auto mb-2 text-blue-400"></i>
+                                <p>Loading suggestions...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                        <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-red-400"></i>
+                            <span>Quick Safety & Alerts</span>
+                        </h2>
+                        <div id="quickAnnouncementsList" class="space-y-3">
+                            <div class="text-center text-gray-400 py-8">
+                                <i data-lucide="loader" class="w-6 h-6 animate-spin mx-auto mb-2 text-blue-400"></i>
+                                <p>Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Trains Tab -->
+            <div id="trainsTab" class="tab-content hidden">
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+                        <h2 class="text-xl sm:text-2xl font-bold flex items-center space-x-2">
+                            <i data-lucide="train-front" class="w-5 h-5 text-blue-400"></i>
+                            <span>Live Train Status</span>
+                        </h2>
+                        <input type="text" id="trainSearch" placeholder="Search trains..." 
+                            class="w-full sm:w-auto px-4 py-2 rounded-lg bg-transparent border-2 border-gray-600 text-white placeholder-gray-500 text-sm">
+                    </div>
+                    
+                    <div class="flex flex-wrap space-x-2 sm:space-x-4 mb-4 sm:mb-6 gap-2">
+                        <button class="filter-btn active px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition" data-filter="all">All</button>
+                        <button class="filter-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition" data-filter="arriving">Arriving</button>
+                        <button class="filter-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition" data-filter="departing">Departing</button>
+                        <button class="filter-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition" data-filter="delayed">Delayed</button>
+                    </div>
+
+                    <div id="trainsList" class="space-y-3 max-h-[500px] sm:max-h-[600px] overflow-y-auto">
+                        <div class="text-center text-gray-400 py-8">Loading trains...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOS Alerts Tab -->
+            <div id="sosTab" class="tab-content hidden">
+                <style>
+                    #sosAlertsList::-webkit-scrollbar { display: none; }
+                </style>
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                        <i data-lucide="alert-octagon" class="w-5 h-5 text-red-400"></i>
+                        <span>Emergency SOS Alerts</span>
+                    </h2>
+                    <div id="sosAlertsList" class="space-y-3 max-h-[600px] overflow-y-auto" style="scrollbar-width: none; -ms-overflow-style: none;">
+                        <div class="text-center text-gray-400 py-8">Loading alerts...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Announce Tab -->
+            <div id="quickTab" class="tab-content hidden">
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                        <i data-lucide="mic" class="w-5 h-5 text-orange-400"></i>
+                        <span>Create Custom Announcement</span>
+                    </h2>
+                    
+                    <div class="mb-4 sm:mb-6">
+                        <label class="block text-sm font-semibold text-gray-300 mb-3">Announcement Text</label>
+                        <textarea id="customText" rows="4" class="w-full px-3 sm:px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500 text-sm sm:text-base" placeholder="Enter announcement text..."></textarea>
+                    </div>
+                    
+                    <div class="mb-4 sm:mb-6">
+                        <label class="block text-sm font-semibold text-gray-300 mb-3">Target Languages</label>
+                        <div class="flex flex-wrap gap-2 sm:gap-3" id="langSelect"></div>
+                    </div>
+                    
+                    <button id="announceCustomBtn" class="btn-gradient w-full px-4 sm:px-6 py-3 sm:py-4 text-white font-semibold rounded-xl text-sm sm:text-base flex items-center justify-center space-x-2">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span>Announce Now</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notices Tab -->
+            <div id="noticesTab" class="tab-content hidden">
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                        <i data-lucide="bell" class="w-5 h-5 text-yellow-400"></i>
+                        <span>Manage Notices</span>
+                    </h2>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-300 mb-3">Notice Text</label>
+                        <textarea id="noticeText" rows="3" class="w-full px-3 sm:px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500 text-sm sm:text-base" placeholder="Enter notice text..."></textarea>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-300 mb-3">Notice Type</label>
+                        <div class="flex flex-wrap gap-3">
+                            <button class="notice-type-btn active px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2" data-type="notice"><i data-lucide="megaphone" class="w-4 h-4"></i><span>Notice</span></button>
+                            <button class="notice-type-btn px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2" data-type="warning"><i data-lucide="alert-triangle" class="w-4 h-4"></i><span>Warning</span></button>
+                            <button class="notice-type-btn px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center space-x-2" data-type="emergency"><i data-lucide="siren" class="w-4 h-4"></i><span>Emergency</span></button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-300 mb-3">Quick Suggestions</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="setSuggestedNotice('Platform 3 is temporarily closed for maintenance')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">Platform maintenance</button>
+                            <button onclick="setSuggestedNotice('Train services may be delayed due to weather conditions')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">Weather delay</button>
+                            <button onclick="setSuggestedNotice('Please maintain social distancing at all times')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">Social distancing</button>
+                            <button onclick="setSuggestedNotice('Lost and found counter is open from 9 AM to 6 PM')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">Lost & found</button>
+                            <button onclick="setSuggestedNotice('Free WiFi available at all platforms')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">WiFi availability</button>
+                            <button onclick="setSuggestedNotice('Emergency helpline: 139 (24x7 available)')" class="text-left px-3 py-2 glass rounded-lg text-sm hover:bg-blue-500 hover:bg-opacity-20 transition">Emergency helpline</button>
+                        </div>
+                    </div>
+                    
+                    <button id="addNoticeBtn" class="btn-gradient w-full px-4 sm:px-6 py-3 sm:py-4 text-white font-semibold rounded-xl text-sm sm:text-base flex items-center justify-center space-x-2">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        <span>Add Notice</span>
+                    </button>
+                    
+                    <div class="mt-8">
+                        <h3 class="text-lg font-bold mb-4 flex items-center space-x-2">
+                            <i data-lucide="list" class="w-5 h-5 text-blue-400"></i>
+                            <span>Active Notices</span>
+                        </h3>
+                        <div id="noticesList" class="space-y-3 max-h-[400px] overflow-y-auto">
+                            <div class="text-center text-gray-400 py-8">Loading notices...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="historyTab" class="tab-content hidden">
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                        <i data-lucide="history" class="w-5 h-5 text-blue-400"></i>
+                        <span>Recent Announcements</span>
+                    </h2>
+                    <div id="historyList" class="space-y-4 max-h-[500px] sm:max-h-[600px] overflow-y-auto">
+                        <div class="text-center text-gray-400 py-8">Loading history...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content hidden">
+                <div class="glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center space-x-2">
+                        <i data-lucide="users" class="w-5 h-5 text-green-400"></i>
+                        <span>Registered Users</span>
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="glass">
+                                <tr>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Username</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Full Name</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Email</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Phone</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Role</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Registered</th>
+                                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-300">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-8 text-gray-400">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="glass rounded-3xl p-8 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold flex-1 text-center">Edit User</h2>
+                <button onclick="closeEditUserModal()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <p id="editUserError" class="text-red-400 text-sm text-center mb-4 min-h-[20px]"></p>
+            <input type="hidden" id="editUserId">
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Username</label>
+                <input id="editUsername" class="w-full px-4 py-2 bg-gray-700 border-2 border-gray-600 rounded-xl text-white" readonly>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Full Name</label>
+                <input id="editFullName" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Email</label>
+                <input id="editEmail" type="email" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white">
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm mb-2">Phone</label>
+                <input id="editPhone" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white">
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="saveUserEdit()" class="btn-gradient flex-1 px-6 py-3 text-white font-semibold rounded-xl">Save</button>
+                <button onclick="closeEditUserModal()" class="glass flex-1 px-6 py-3 text-white font-semibold rounded-xl">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div id="announcementModal" class="modal">
+        <div class="modal-content glass-strong rounded-2xl sm:rounded-3xl p-6 sm:p-8 w-11/12 max-w-lg mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold flex items-center space-x-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-blue-400"></i>
+                    <span>Announcement Settings</span>
+                </h2>
+                <button onclick="closeAnnouncementModal()" class="text-3xl text-gray-400 hover:text-white">&times;</button>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-300 mb-3">Select Languages</label>
+                <div class="flex flex-wrap gap-2" id="modalLangSelect"></div>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button id="playAnnouncementBtn" class="btn-gradient flex-1 px-6 py-3 text-white font-semibold rounded-xl flex items-center justify-center space-x-2" disabled>
+                    <i data-lucide="volume-2" class="w-5 h-5"></i>
+                    <span>Play</span>
+                </button>
+                <button onclick="closeAnnouncementModal()" class="glass flex-1 px-6 py-3 font-semibold rounded-xl hover:bg-white hover:bg-opacity-10" style="color: #ffffff;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+
+    <script src="js/config.js?v=2.0.1"></script>
+    <script src="js/auth.js?v=2.0.1"></script>
+    <script src="js/api.js?v=2.0.1"></script>
+    <script src="js/common.js?v=2.0.1"></script>
+    <script src="js/admin.js?v=2.0.1"></script>
+</body>
+</html>

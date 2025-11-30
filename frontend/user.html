@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Passenger Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/user.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <nav class="fixed w-full top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 sm:gap-4">
+                <a href="index.html" class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <i data-lucide="train" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Railway Translation Engine</span>
+                        <p class="text-xs text-gray-400">Passenger Portal</p>
+                    </div>
+                </a>
+                
+                <div class="flex items-center space-x-2 sm:space-x-4 flex-wrap gap-2">
+                    <button onclick="toggleMobileNav()" class="md:hidden btn-gradient px-3 py-2 rounded-full text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div id="navDateTime" class="text-white text-sm font-semibold hidden lg:block"></div>
+                    <div class="relative">
+                        <button id="langBtn" class="btn-gradient px-3 sm:px-4 py-2 rounded-full text-white text-sm sm:text-base font-semibold flex items-center space-x-2">
+                            <i data-lucide="globe" class="w-4 h-4"></i>
+                            <span id="currentLang">English</span>
+                        </button>
+                        <div id="langDropdown" class="hidden absolute top-full mt-2 right-0 glass-strong rounded-xl shadow-2xl z-50 notranslate" style="min-width: 150px;">
+                            <div id="langDropdownContent"></div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="openChatbot()" class="hidden md:flex btn-gradient px-3 sm:px-4 py-2 rounded-full text-white text-sm sm:text-base font-semibold items-center space-x-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Chatbot</span>
+                    </button>
+                    
+                    <button onclick="openIVRS()" class="hidden md:flex btn-gradient px-3 sm:px-4 py-2 rounded-full text-white text-sm sm:text-base font-semibold items-center space-x-2">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                        <span>IVRS</span>
+                    </button>
+                    
+                    <button onclick="openSettings()" class="hidden md:flex glass px-3 py-2 rounded-full text-white hover:bg-red-500 hover:bg-opacity-20">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button onclick="AuthManager.logout()" class="hidden md:flex glass px-3 py-2 rounded-full text-white hover:bg-red-500 hover:bg-opacity-20">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobileNavMenu" class="fixed top-16 left-0 right-0 bg-gray-900 z-50 hidden md:hidden shadow-2xl">
+        <div class="flex flex-col p-4 space-y-3">
+            <button onclick="openSettings(); toggleMobileNav()" class="glass px-4 py-3 rounded-xl text-white font-semibold flex items-center space-x-2">
+                <i data-lucide="user" class="w-5 h-5"></i><span>Profile</span>
+            </button>
+            <button onclick="openChatbot(); toggleMobileNav()" class="glass px-4 py-3 rounded-xl text-white font-semibold flex items-center space-x-2">
+                <i data-lucide="message-circle" class="w-5 h-5"></i><span>Chatbot</span>
+            </button>
+            <button onclick="openIVRS(); toggleMobileNav()" class="glass px-4 py-3 rounded-xl text-white font-semibold flex items-center space-x-2">
+                <i data-lucide="phone" class="w-5 h-5"></i><span>IVRS</span>
+            </button>
+            <button onclick="AuthManager.logout()" class="glass px-4 py-3 rounded-xl text-white font-semibold hover:bg-red-500 hover:bg-opacity-20 flex items-center space-x-2">
+                <i data-lucide="log-out" class="w-5 h-5"></i><span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="marquee-container">
+        <div class="marquee-content" id="marqueeContent">
+            <span class="marquee-text">Loading announcements...</span>
+        </div>
+    </div>
+
+    <div class="relative z-10 pt-20 sm:pt-24 pb-8 sm:pb-12">
+        <div class="container mx-auto px-4 sm:px-6">
+            
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                <div class="info-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="train" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-blue-400"></i>
+                    <div class="text-xl sm:text-2xl font-bold" id="trackedCount">0</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Tracked</div>
+                </div>
+                <div class="info-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="check-circle" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-green-400"></i>
+                    <div class="text-xl sm:text-2xl font-bold text-green-400" id="ontimeCount">0</div>
+                    <div class="text-xs sm:text-sm text-gray-400">On Time</div>
+                </div>
+                <div class="info-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-red-400"></i>
+                    <div class="text-xl sm:text-2xl font-bold text-red-400" id="delayedCount">0</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Delayed</div>
+                </div>
+                <div class="info-card glass-strong rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center">
+                    <i data-lucide="megaphone" class="w-6 h-6 sm:w-8 sm:h-8 mx-auto mb-2 text-yellow-400"></i>
+                    <div class="text-xl sm:text-2xl font-bold" id="announcementCountStat">0</div>
+                    <div class="text-xs sm:text-sm text-gray-400">Updates</div>
+                </div>
+            </div>
+
+            <div class="glass-strong rounded-2xl sm:rounded-3xl p-4 sm:p-8 mb-6 sm:mb-8">
+                <div class="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2 sm:gap-4">
+                    <h2 class="text-xl sm:text-3xl font-bold flex items-center">
+                        <i data-lucide="train" class="w-6 h-6 sm:w-8 sm:h-8 mr-2 sm:mr-3 text-blue-400"></i>
+                        <span>Live Train Board</span>
+                    </h2>
+                </div>
+
+                <div class="mb-4 sm:mb-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-3">
+                        <div class="relative">
+                            <input type="text" id="trainSearchInput" placeholder="Search trains..." 
+                                class="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base rounded-xl text-gray-900 placeholder-gray-500" style="background: #ffffff;">
+                            <div id="trainDropdown" class="absolute w-full mt-2 glass-opaque rounded-xl max-h-60 overflow-y-auto hidden z-10 shadow-2xl"></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="pnrInput" placeholder="Enter 10-digit PNR" maxlength="10" 
+                                class="flex-1 px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base rounded-xl text-black placeholder-gray-500" style="background: #ffffff;">
+                            <button id="uploadTicketBtn" class="glass px-3 py-2 rounded-xl text-blue-400 hover:text-blue-300 transition">
+                                <i data-lucide="upload" class="w-5 h-5"></i>
+                            </button>
+                            <button id="scanTicketBtn" class="glass px-3 py-2 rounded-xl text-blue-400 hover:text-blue-300 transition">
+                                <i data-lucide="scan" class="w-5 h-5"></i>
+                            </button>
+                            <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;">
+                            <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display: none;">
+                        </div>
+                    </div>
+                    <button id="addTrainBtn" class="btn-gradient w-full px-4 py-3 text-white text-sm sm:text-base font-semibold rounded-xl" disabled>
+                        <span>Add to Board</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm sm:text-base">
+                        <thead class="glass">
+                            <tr>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Train</th>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Route</th>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Time</th>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Station</th>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Status</th>
+                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm font-semibold text-gray-300">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainBoard">
+                            <tr>
+                                <td colspan="6" class="text-center py-6 sm:py-8 text-gray-400 text-sm sm:text-base">Search and add trains to track</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 lg:items-start">
+                <div class="lg:col-span-2">
+                    <div class="glass rounded-2xl sm:rounded-3xl p-4 sm:p-8">
+                        <div class="flex items-center justify-between mb-4 sm:mb-6">
+                            <h2 class="text-xl sm:text-2xl font-bold flex items-center">
+                                <i data-lucide="megaphone" class="w-5 h-5 mr-2 text-orange-400"></i>
+                                <span>Live Updates</span>
+                            </h2>
+                            <span class="text-xs sm:text-sm text-gray-400" id="feedCount">0 <span>updates</span></span>
+                        </div>
+                        
+                        <div id="announcementFeed" class="space-y-3 sm:space-y-4 overflow-y-auto rounded-xl" style="height: 400px;">
+                            <div class="flex items-center justify-center h-full text-center text-gray-400">
+                                <div>
+                                    <i data-lucide="radio" class="w-10 h-10 sm:w-14 sm:h-14 mx-auto mb-4 animate-pulse text-blue-400"></i>
+                                    <p class="text-lg sm:text-xl mb-2">Listening for updates...</p>
+                                    <p class="text-xs sm:text-sm">Add trains to receive live notifications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 sm:space-y-6" style="display: flex; flex-direction: column;">
+                    <div class="glass-strong rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold mb-4 flex items-center">
+                            <i data-lucide="building-2" class="w-5 h-5 mr-2 text-blue-400"></i>
+                            <span>Station Info</span>
+                            <button onclick="openRulesDialog()" class="ml-2 text-gray-400 hover:text-blue-400 transition">
+                                <i data-lucide="info" class="w-5 h-5"></i>
+                            </button>
+                        </h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="utensils" class="w-5 h-5 text-orange-400"></i>
+                                <div>
+                                    <div class="font-semibold text-white">Food Court</div>
+                                    <div class="text-gray-400 text-xs">Main Concourse</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="toilet" class="w-5 h-5 text-blue-400"></i>
+                                <div>
+                                    <div class="font-semibold text-white">Restrooms</div>
+                                    <div class="text-gray-400 text-xs">All Platforms</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="hospital" class="w-5 h-5 text-pink-400"></i>
+                                <div>
+                                    <div class="font-semibold text-white">Medical Room</div>
+                                    <div class="text-gray-400 text-xs">Platform 1</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i data-lucide="droplet" class="w-5 h-5 text-cyan-400"></i>
+                                <div>
+                                    <div class="font-semibold text-white">Water Stations</div>
+                                    <div class="text-gray-400 text-xs">Every Platform</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-strong rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold mb-4 flex items-center">
+                            <i data-lucide="zap" class="w-5 h-5 mr-2 text-yellow-400"></i>
+                            <span>Quick Access</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <button onclick="openChatbot()" class="w-full glass hover:bg-blue-500 hover:bg-opacity-20 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                                <i data-lucide="message-circle" class="w-5 h-5 text-blue-400"></i>
+                                <div>
+                                    <div class="font-semibold text-sm">Ask Assistant</div>
+                                    <div class="text-gray-400 text-xs">Get instant help</div>
+                                </div>
+                            </button>
+                            <button onclick="openIVRS()" class="w-full glass hover:bg-blue-500 hover:bg-opacity-20 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                                <i data-lucide="phone-call" class="w-5 h-5 text-green-400"></i>
+                                <div>
+                                    <div class="font-semibold text-sm">Call IVRS</div>
+                                    <div class="text-gray-400 text-xs">Voice menu system</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content p-8 w-full max-w-md mx-4" style="background: linear-gradient(rgba(15, 25, 45, 0.95), rgba(15, 25, 45, 0.95)) padding-box, linear-gradient(90deg, #3b82f6, #f97316) border-box; border: 2px solid transparent; border-radius: 1.5rem; backdrop-filter: blur(20px);">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold flex-1 text-center">User Profile</h2>
+                <button onclick="closeSettings()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <p id="settingsError" class="text-red-400 text-sm mb-4 min-h-[20px]"></p>
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Full Name</label>
+                <input id="profileFullName" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Email</label>
+                <input id="profileEmail" type="email" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-2">Phone</label>
+                <input id="profilePhone" class="w-full px-4 py-2 bg-transparent border-2 border-gray-600 rounded-xl text-white" placeholder="10 digits">
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="saveProfile()" class="btn-gradient flex-1 px-6 py-3 text-white font-semibold rounded-xl">Save</button>
+                <button onclick="closeSettings()" class="glass flex-1 px-6 py-3 text-white font-semibold rounded-xl">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatbotModal" class="modal">
+        <div class="modal-content p-6 w-full max-w-2xl mx-4" style="max-height: 90vh; display: flex; flex-direction: column; background: linear-gradient(rgba(15, 25, 45, 0.95), rgba(15, 25, 45, 0.95)) padding-box, linear-gradient(90deg, #3b82f6, #f97316) border-box; border: 2px solid transparent; border-radius: 1.5rem; backdrop-filter: blur(20px);">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold flex-1 text-center">Railway Assistant</h2>
+                <button onclick="closeChatbot()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto mb-4 space-y-3 px-2" style="min-height: 400px; max-height: 500px;"></div>
+            <div class="flex space-x-3 pt-4">
+                <div class="flex-1 relative">
+                    <input id="chatInput" placeholder="Type your message..." class="w-full pl-4 py-3 pr-12 rounded-xl text-white" style="background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(59, 130, 246, 0.3); padding-right: 3rem;" oninput="this.scrollLeft = this.scrollWidth;">
+                    <button onclick="toggleRecording()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-400 hover:text-blue-300 transition">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <button onclick="sendChatMessage()" class="btn-gradient px-6 py-3 text-white font-semibold rounded-xl">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ivrsModal" class="modal">
+        <div class="modal-content p-8 w-full max-w-md mx-4" style="background: linear-gradient(rgba(15, 25, 45, 0.95), rgba(15, 25, 45, 0.95)) padding-box, linear-gradient(90deg, #3b82f6, #f97316) border-box; border: 2px solid transparent; border-radius: 1.5rem; backdrop-filter: blur(20px);">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold flex-1 text-center">IVRS System</h2>
+                <button onclick="closeIVRS()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <div id="ivrsDialed" class="mb-4 p-4 rounded-xl text-center" style="background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(59, 130, 246, 0.3); display: none;">
+                <div class="text-3xl font-mono text-white mb-2 min-h-[40px]"></div>
+            </div>
+            <div id="ivrsDisplay" class="mb-6 p-4 rounded-xl min-h-32" style="background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(59, 130, 246, 0.3);"></div>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="pressIVRS('1')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">1</button>
+                <button onclick="pressIVRS('2')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">2</button>
+                <button onclick="pressIVRS('3')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">3</button>
+                <button onclick="pressIVRS('4')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">4</button>
+                <button onclick="pressIVRS('5')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">5</button>
+                <button onclick="pressIVRS('6')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">6</button>
+                <button onclick="pressIVRS('7')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">7</button>
+                <button onclick="pressIVRS('8')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">8</button>
+                <button onclick="pressIVRS('9')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">9</button>
+                <button onclick="pressIVRS('*')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">*</button>
+                <button onclick="pressIVRS('0')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">0</button>
+                <button onclick="pressIVRS('#')" class="keypad-btn px-4 py-3 rounded-xl font-bold text-xl">#</button>
+            </div>
+        </div>
+    </div>
+
+    <button id="sosButton" class="fixed bottom-6 right-6 w-16 h-16 bg-red-600 hover:bg-red-700 rounded-full shadow-2xl flex items-center justify-center z-50 transition-all duration-300 animate-pulse" onclick="openSOS()" style="box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);">
+        <i data-lucide="alert-octagon" class="w-8 h-8 text-white"></i>
+    </button>
+
+    <div id="sosModal" class="modal">
+        <div class="modal-content p-6 w-full max-w-md mx-4" style="background: linear-gradient(rgba(15, 25, 45, 0.95), rgba(15, 25, 45, 0.95)) padding-box, linear-gradient(90deg, #ef4444, #dc2626) border-box; border: 2px solid transparent; border-radius: 1.5rem; backdrop-filter: blur(20px);">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-red-400 flex items-center">
+                    <i data-lucide="alert-octagon" class="w-6 h-6 mr-2"></i>
+                    Emergency SOS
+                </h2>
+                <button onclick="closeSOS()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <p class="text-sm text-gray-300 mb-4">Select emergency type and send alert to railway staff</p>
+            <div class="space-y-3 mb-4">
+                <button onclick="selectSOSType('medical')" class="sos-type-btn w-full glass hover:bg-red-500 hover:bg-opacity-30 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                    <i data-lucide="heart-pulse" class="w-6 h-6 text-red-400"></i>
+                    <div><div class="font-semibold">Medical Emergency</div><div class="text-xs text-gray-400">Health issue, injury</div></div>
+                </button>
+                <button onclick="selectSOSType('safety')" class="sos-type-btn w-full glass hover:bg-orange-500 hover:bg-opacity-30 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-orange-400"></i>
+                    <div><div class="font-semibold">Safety Threat</div><div class="text-xs text-gray-400">Suspicious activity, danger</div></div>
+                </button>
+                <button onclick="selectSOSType('harassment')" class="sos-type-btn w-full glass hover:bg-purple-500 hover:bg-opacity-30 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                    <i data-lucide="user-x" class="w-6 h-6 text-purple-400"></i>
+                    <div><div class="font-semibold">Harassment</div><div class="text-xs text-gray-400">Unwanted behavior</div></div>
+                </button>
+                <button onclick="selectSOSType('accident')" class="sos-type-btn w-full glass hover:bg-yellow-500 hover:bg-opacity-30 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                    <i data-lucide="car-front" class="w-6 h-6 text-yellow-400"></i>
+                    <div><div class="font-semibold">Accident</div><div class="text-xs text-gray-400">Collision, fall</div></div>
+                </button>
+                <button onclick="selectSOSType('other')" class="sos-type-btn w-full glass hover:bg-blue-500 hover:bg-opacity-30 px-4 py-3 rounded-xl text-left transition flex items-center space-x-3">
+                    <i data-lucide="help-circle" class="w-6 h-6 text-blue-400"></i>
+                    <div><div class="font-semibold">Other Emergency</div><div class="text-xs text-gray-400">Urgent help needed</div></div>
+                </button>
+            </div>
+            <textarea id="sosMessage" placeholder="Additional details (optional)" class="w-full px-4 py-3 rounded-xl text-white mb-4" style="background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(239, 68, 68, 0.3); min-height: 80px;"></textarea>
+            <div id="sosStatus" class="text-sm text-gray-400 mb-4 min-h-[20px]"></div>
+        </div>
+    </div>
+
+    <div id="rulesModal" class="modal">
+        <div class="modal-content p-6 sm:p-8 w-full max-w-2xl mx-4" style="max-height: 90vh; overflow-y: auto; background: linear-gradient(rgba(15, 25, 45, 0.95), rgba(15, 25, 45, 0.95)) padding-box, linear-gradient(90deg, #3b82f6, #f97316) border-box; border: 2px solid transparent; border-radius: 1.5rem; backdrop-filter: blur(20px); scrollbar-width: none; -ms-overflow-style: none;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold flex-1 text-center">Indian Railways - Passenger Rules</h2>
+                <button onclick="closeRulesDialog()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <div class="space-y-4 text-sm sm:text-base" style="scrollbar-width: none; -ms-overflow-style: none;">
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="ticket" class="w-6 h-6 text-green-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-green-400 text-lg">Valid Ticket</h3>
+                            <p class="text-gray-300 mt-1">Always carry a valid ticket. Ticketless travel can result in heavy fines.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="luggage" class="w-6 h-6 text-orange-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-orange-400 text-lg">Luggage Limit</h3>
+                            <p class="text-gray-300 mt-1">Free luggage allowance varies by class. Excess luggage may incur charges.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="accessibility" class="w-6 h-6 text-pink-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-pink-400 text-lg">Priority Seating</h3>
+                            <p class="text-gray-300 mt-1">Reserved seats for senior citizens, pregnant women, and differently-abled passengers must be respected.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="cigarette-off" class="w-6 h-6 text-gray-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-gray-400 text-lg">No Smoking</h3>
+                            <p class="text-gray-300 mt-1">Smoking is strictly prohibited in all railway premises and trains.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="bed" class="w-6 h-6 text-blue-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-blue-400 text-lg">Middle Berth</h3>
+                            <p class="text-gray-300 mt-1">Can be used from 10 PM to 6 AM; folding it back in the morning is compulsory.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="lightbulb-off" class="w-6 h-6 text-yellow-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-yellow-400 text-lg">Lights Off</h3>
+                            <p class="text-gray-300 mt-1">After 10 PM, all main lights must be switched off; only berth/night lamps are allowed.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="volume-x" class="w-6 h-6 text-purple-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-purple-400 text-lg">Silent Hours</h3>
+                            <p class="text-gray-300 mt-1">After 10 PM, loud talking, music, or phone calls are not allowed.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-strong rounded-xl p-4">
+                    <div class="flex items-start space-x-3 mb-2">
+                        <i data-lucide="ban" class="w-6 h-6 text-red-400 flex-shrink-0"></i>
+                        <div>
+                            <h3 class="font-bold text-red-400 text-lg">Entry Ban</h3>
+                            <p class="text-gray-300 mt-1">After 10 PM, unreserved passengers are not allowed to enter reserved coaches.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="google_translate_element" style="display:none;"></div>
+    
+    <script type="text/javascript">
+        function preserveNumbers() {
+            document.querySelectorAll('*').forEach(el => {
+                if (el.children.length === 0 && /\d/.test(el.textContent)) {
+                    el.classList.add('notranslate');
+                }
+            });
+        }
+        
+        const allLanguages = {
+            'af':'Afrikaans','sq':'Albanian','am':'Amharic','ar':'Arabic','hy':'Armenian','az':'Azerbaijani','eu':'Basque','be':'Belarusian','bn':'Bengali','bs':'Bosnian','bg':'Bulgarian','ca':'Catalan','ceb':'Cebuano','ny':'Chichewa','zh-CN':'Chinese','co':'Corsican','hr':'Croatian','cs':'Czech','da':'Danish','nl':'Dutch','en':'English','eo':'Esperanto','et':'Estonian','tl':'Filipino','fi':'Finnish','fr':'French','fy':'Frisian','gl':'Galician','ka':'Georgian','de':'German','el':'Greek','gu':'Gujarati','ht':'Haitian','ha':'Hausa','haw':'Hawaiian','iw':'Hebrew','hi':'Hindi','hmn':'Hmong','hu':'Hungarian','is':'Icelandic','ig':'Igbo','id':'Indonesian','ga':'Irish','it':'Italian','ja':'Japanese','jw':'Javanese','kn':'Kannada','kk':'Kazakh','km':'Khmer','ko':'Korean','ku':'Kurdish','ky':'Kyrgyz','lo':'Lao','la':'Latin','lv':'Latvian','lt':'Lithuanian','lb':'Luxembourgish','mk':'Macedonian','mg':'Malagasy','ms':'Malay','ml':'Malayalam','mt':'Maltese','mi':'Maori','mr':'Marathi','mn':'Mongolian','my':'Myanmar','ne':'Nepali','no':'Norwegian','ps':'Pashto','fa':'Persian','pl':'Polish','pt':'Portuguese','pa':'Punjabi','ro':'Romanian','ru':'Russian','sm':'Samoan','gd':'Scots Gaelic','sr':'Serbian','st':'Sesotho','sn':'Shona','sd':'Sindhi','si':'Sinhala','sk':'Slovak','sl':'Slovenian','so':'Somali','es':'Spanish','su':'Sundanese','sw':'Swahili','sv':'Swedish','tg':'Tajik','ta':'Tamil','te':'Telugu','th':'Thai','tr':'Turkish','uk':'Ukrainian','ur':'Urdu','uz':'Uzbek','vi':'Vietnamese','cy':'Welsh','xh':'Xhosa','yi':'Yiddish','yo':'Yoruba','zu':'Zulu'
+        };
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+        
+        function showDefaultLanguages() {
+            const dropdown = document.getElementById('langDropdown');
+            const content = document.getElementById('langDropdownContent');
+            dropdown.style.width = 'auto';
+            dropdown.style.maxWidth = 'none';
+            content.innerHTML = `
+                <div class="p-2">
+                    <button onclick="changeLang('en', 'English')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">English</button>
+                    <button onclick="changeLang('hi', 'हिंदी')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">हिंदी</button>
+                    <button onclick="changeLang('kn', 'ಕನ್ನಡ')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">ಕನ್ನಡ</button>
+                    <button onclick="changeLang('te', 'తెలుగు')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">తెలుగు</button>
+                    <button onclick="changeLang('ta', 'தமிழ்')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">தமிழ்</button>
+                    <button onclick="changeLang('fr', 'Français')" class="w-full text-left px-4 py-2 rounded-lg hover:bg-blue-500 hover:bg-opacity-20 text-white transition notranslate">Français</button>
+                    <hr class="border-gray-600 my-2">
+                    <button onclick="showAllLanguages()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-purple-500 hover:bg-opacity-20 text-purple-400 transition notranslate font-semibold">More</button>
+                </div>
+            `;
+        }
+
+        function changeLang(code, name) {
+            currentLanguage = code;
+            document.getElementById('currentLang').textContent = name;
+            const dropdown = document.getElementById('langDropdown');
+            dropdown.classList.add('hidden');
+            document.body.style.overflow = '';
+            setTimeout(() => showDefaultLanguages(), 100);
+            
+            // Update speech recognition language
+            if (typeof recognition !== 'undefined' && recognition) {
+                const langMap = {
+                    'en': 'en-US', 'hi': 'hi-IN', 'kn': 'kn-IN',
+                    'te': 'te-IN', 'ta': 'ta-IN', 'fr': 'fr-FR'
+                };
+                recognition.lang = langMap[code] || 'en-US';
+            }
+            
+            // Update input placeholder
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                const placeholders = {
+                    'en': 'Type your message...',
+                    'hi': 'अपना संदेश टाइप करें...',
+                    'kn': 'ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...',
+                    'te': 'మీ సందేశాన్ని టైప్ చేయండి...',
+                    'ta': 'உங்கள் செய்தியை தட்டச்சு செய்யவும்...',
+                    'fr': 'Tapez votre message...'
+                };
+                chatInput.placeholder = placeholders[code] || placeholders['en'];
+            }
+            
+            let attempts = 0;
+            const checkInterval = setInterval(() => {
+                const select = document.querySelector('.goog-te-combo');
+                if (select && select.value !== undefined) {
+                    select.value = code;
+                    select.dispatchEvent(new Event('change'));
+                    attempts++;
+                    if (attempts >= 2) clearInterval(checkInterval);
+                }
+            }, 100);
+            setTimeout(() => clearInterval(checkInterval), 1000);
+        }
+
+        function showAllLanguages() {
+            const dropdown = document.getElementById('langDropdown');
+            const content = document.getElementById('langDropdownContent');
+            dropdown.style.width = '700px';
+            dropdown.style.maxWidth = '90vw';
+            const sortedLangs = Object.keys(allLanguages).sort((a,b) => allLanguages[a].localeCompare(allLanguages[b]));
+            
+            content.innerHTML = `
+                <div class="p-3">
+                    <input type="text" id="langSearch" placeholder="Search languages" class="w-full px-4 py-2 mb-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 notranslate" oninput="filterLanguages(this.value)">
+                    <div id="allLangsContainer" style="max-height: 400px; overflow-y: auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; scrollbar-width: none; -ms-overflow-style: none;">
+                        ${sortedLangs.map(code => `<button onclick="changeLang('${code}', '${allLanguages[code]}')" class="text-left px-3 py-2 rounded hover:bg-blue-500 hover:bg-opacity-20 text-white text-sm transition notranslate lang-item" data-name="${allLanguages[code].toLowerCase()}">${allLanguages[code]}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+            const style = document.createElement('style');
+            style.innerHTML = '#allLangsContainer::-webkit-scrollbar { display: none; }';
+            if (!document.getElementById('hideScrollbar')) {
+                style.id = 'hideScrollbar';
+                document.head.appendChild(style);
+            }
+            setTimeout(() => document.getElementById('langSearch').focus(), 100);
+        }
+
+        function filterLanguages(query) {
+            const items = document.querySelectorAll('.lang-item');
+            const q = query.toLowerCase();
+            items.forEach(item => {
+                item.style.display = item.dataset.name.includes(q) ? 'block' : 'none';
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.innerHTML = '.goog-te-banner-frame { display: none !important; } body { top: 0 !important; position: static !important; } .goog-tooltip { display: none !important; } .goog-tooltip:hover { display: none !important; } span[style*="border"] { border: none !important; } .skiptranslate { display: none !important; } #goog-gt-tt { display: none !important; } .goog-te-balloon-frame { display: none !important; }';
+            document.head.appendChild(style);
+            
+            // Remove title attributes from translated elements
+            setInterval(() => {
+                document.querySelectorAll('font[style], span[onmouseover]').forEach(el => {
+                    el.removeAttribute('title');
+                    el.removeAttribute('onmouseover');
+                    el.removeAttribute('onmouseout');
+                });
+                preserveNumbers();
+            }, 500);
+            
+            const btn = document.getElementById('langBtn');
+            const dropdown = document.getElementById('langDropdown');
+            
+            showDefaultLanguages();
+            
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = dropdown.classList.contains('hidden');
+                dropdown.classList.toggle('hidden');
+                document.body.style.overflow = isHidden ? 'hidden' : '';
+            });
+            
+            document.addEventListener('click', () => {
+                dropdown.classList.add('hidden');
+                document.body.style.overflow = '';
+                showDefaultLanguages();
+            });
+            dropdown.addEventListener('click', (e) => e.stopPropagation());
+            
+            // Disable Google Translate tooltips
+            document.addEventListener('mouseover', (e) => {
+                if (e.target.closest('font[style], span[onmouseover]')) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+            }, true);
+            
+            dropdown.addEventListener('wheel', (e) => {
+                const container = document.getElementById('allLangsContainer');
+                if (container) {
+                    e.stopPropagation();
+                }
+            });
+        });
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <script>
+        function toggleMobileNav() {
+            const menu = document.getElementById('mobileNavMenu');
+            menu.classList.toggle('hidden');
+            lucide.createIcons();
+        }
+    </script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/user.js"></script>
+    <script>
+        let selectedSOSType = null;
+        
+        function openSOS() {
+            document.getElementById('sosModal').style.display = 'flex';
+            selectedSOSType = null;
+            document.getElementById('sosMessage').value = '';
+            document.getElementById('sosStatus').textContent = '';
+            document.querySelectorAll('.sos-type-btn').forEach(btn => btn.style.border = 'none');
+            lucide.createIcons();
+        }
+        
+        function closeSOS() {
+            document.getElementById('sosModal').style.display = 'none';
+        }
+        
+        function selectSOSType(type) {
+            selectedSOSType = type;
+            document.querySelectorAll('.sos-type-btn').forEach(btn => btn.style.border = 'none');
+            event.target.closest('.sos-type-btn').style.border = '2px solid #ef4444';
+            sendSOSAlert();
+        }
+        
+        async function sendSOSAlert() {
+            if (!selectedSOSType) return;
+            
+            const tracked = Array.from(trackedTrains);
+            const trainNo = tracked.length > 0 ? tracked[0] : null;
+            
+            const username = AuthManager.getUsername();
+            const profileData = await API.getProfile(username);
+            const profile = profileData.success ? profileData.profile : {};
+            
+            try {
+                const response = await fetch(`${CONFIG.API_BASE}/sos/alert`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: username,
+                        user_name: profile.full_name || username,
+                        user_email: profile.email || '',
+                        user_phone: profile.phone || '',
+                        type: selectedSOSType,
+                        train_no: trainNo,
+                        location: 'Station Platform',
+                        message: document.getElementById('sosMessage').value
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('sosStatus').innerHTML = '<span class="text-green-400">✓ Emergency alert sent! Help is on the way.</span>';
+                    setTimeout(() => closeSOS(), 2000);
+                } else {
+                    document.getElementById('sosStatus').innerHTML = '<span class="text-red-400">Failed to send alert. Please contact staff directly.</span>';
+                }
+            } catch (error) {
+                document.getElementById('sosStatus').innerHTML = '<span class="text-red-400">Network error. Please contact staff directly.</span>';
+            }
+        }
+    </script>
+    <script>
+        async function loadMarqueeNotices() {
+            try {
+                const response = await fetch(`${CONFIG.API_BASE}/admin/notices`);
+                const data = await response.json();
+                if (data.success && data.notices.length > 0) {
+                    const marqueeContent = document.getElementById('marqueeContent');
+                    const noticeTexts = data.notices.map(n => {
+                        const iconName = n.type === 'emergency' ? 'siren' : n.type === 'warning' ? 'alert-triangle' : 'megaphone';
+                        return `<span style="display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;"><i data-lucide="${iconName}" class="w-4 h-4 notranslate" style="flex-shrink: 0;"></i><span>${n.text}</span></span>`;
+                    }).join('<span class="notranslate" style="margin: 0 1rem; display: inline-flex; align-items: center;">•</span>');
+                    marqueeContent.innerHTML = `<span class="marquee-text">${noticeTexts}</span>`;
+                    setTimeout(() => lucide.createIcons(), 100);
+                } else {
+                    document.querySelector('.marquee-container').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Failed to load notices:', error);
+            }
+        }
+        loadMarqueeNotices();
+        setInterval(loadMarqueeNotices, 60000);
+    </script>
+</body>
+</html>

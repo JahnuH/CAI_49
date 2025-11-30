@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Railway Translation Engine</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; scroll-behavior: smooth; }
+    body {
+      font-family:'Poppins',sans-serif;
+      background: #0f172a;
+      min-height:100vh;
+      color:#e2e8f0;
+      overflow-x:hidden;
+    }
+
+
+
+    nav {
+      background: rgba(9,26,46,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid rgba(255,255,255,0.1);
+      position:fixed; width:100%; top:0; z-index:60;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    nav a {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    nav a:hover {
+      transform: translateY(-2px);
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 80%;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      transition: transform 0.3s ease;
+    }
+    nav a:hover::after {
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      text-align:center; flex-direction:column; padding-top:82px;
+      color:white; position:relative; overflow:hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('background.gif') center/cover no-repeat;
+      opacity: 0.3;
+      z-index: 0;
+    }
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -200px; right: -200px;
+      animation: float 20s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(-100px, 100px) scale(1.1); }
+      66% { transform: translate(100px, -50px) scale(0.9); }
+    }
+    .hero-section > * {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem,5vw,3.8rem);
+      font-weight:800;
+      background: linear-gradient(135deg,#ffffff 0%, #f0f0f0 50%, #ff9933 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+    }
+    .hero-underline {
+      width:190px; height:4px; margin:1rem auto 1.6rem; border-radius:8px;
+      background: linear-gradient(90deg,#ff9933,#ffffff,#138808);
+      animation: pulseLine 3s ease-in-out infinite;
+    }
+    @keyframes pulseLine { 0%,100%{transform:scaleX(1);opacity:.8} 50%{transform:scaleX(1.25);opacity:1} }
+
+    .btn-primary {
+      background: linear-gradient(90deg,#134F90,#FF9933);
+      color:white; transition: transform .25s ease, box-shadow .25s ease;
+      box-shadow: 0 8px 30px rgba(19,79,144,0.18);
+    }
+    .btn-primary:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 16px 60px rgba(255,153,51,0.28); }
+
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .glass:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 16px 60px rgba(255,255,255,0.15); }
+
+    .feature-card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 1rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.4s ease;
+      color: #f1f5f9;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .feature-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .reveal { opacity:0; transform: translateY(30px); transition: all .85s cubic-bezier(.2,.9,.2,1); }
+    .reveal.active { opacity:1; transform: translateY(0); }
+
+    .modal {
+      display: none; position: fixed; z-index: 1000; inset: 0;
+      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
+    }
+    .modal.active { display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+
+<body>
+    <nav>
+      <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <i data-lucide="train" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Railway Translation Engine</span>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center space-x-6">
+          <a href="#features" onclick="scrollToCenter(event, 'features')" class="px-4 py-2 text-white hover:text-blue-400 flex items-center space-x-2">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Features</span>
+          </a>
+          <a href="#about" onclick="scrollToCenter(event, 'about')" class="px-4 py-2 text-white hover:text-purple-400 flex items-center space-x-2">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span>About</span>
+          </a>
+          <a href="#team" onclick="scrollToCenter(event, 'team')" class="px-4 py-2 text-white hover:text-pink-400 flex items-center space-x-2">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Team</span>
+          </a>
+          <button onclick="showLoginModal()" class="btn-primary px-6 py-2 rounded-full text-white font-semibold flex items-center space-x-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Login</span>
+          </button>
+          <button onclick="showSignupModal()" class="glass px-6 py-2 rounded-full text-white font-semibold flex items-center space-x-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Sign Up</span>
+          </button>
+        </div>
+        <button onclick="toggleMobileMenu()" class="md:hidden text-white">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </nav>
+    <div id="mobileMenu" class="fixed top-16 left-0 right-0 bg-gray-900 z-50 hidden md:hidden">
+      <div class="flex flex-col p-4 space-y-3">
+        <a href="#features" onclick="scrollToCenter(event, 'features'); toggleMobileMenu()" class="px-4 py-2 text-white hover:bg-blue-500/20 rounded flex items-center space-x-2">
+          <i data-lucide="zap" class="w-4 h-4"></i><span>Features</span>
+        </a>
+        <a href="#about" onclick="scrollToCenter(event, 'about'); toggleMobileMenu()" class="px-4 py-2 text-white hover:bg-purple-500/20 rounded flex items-center space-x-2">
+          <i data-lucide="info" class="w-4 h-4"></i><span>About</span>
+        </a>
+        <a href="#team" onclick="scrollToCenter(event, 'team'); toggleMobileMenu()" class="px-4 py-2 text-white hover:bg-pink-500/20 rounded flex items-center space-x-2">
+          <i data-lucide="users" class="w-4 h-4"></i><span>Team</span>
+        </a>
+        <button onclick="showLoginModal(); toggleMobileMenu()" class="btn-primary px-4 py-2 rounded-full text-white font-semibold flex items-center justify-center space-x-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i><span>Login</span>
+        </button>
+        <button onclick="showSignupModal(); toggleMobileMenu()" class="glass px-4 py-2 rounded-full text-white font-semibold flex items-center justify-center space-x-2">
+          <i data-lucide="user-plus" class="w-4 h-4"></i><span>Sign Up</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container mx-auto text-center relative">
+        <div class="mb-8">
+          <i data-lucide="indian-flag" class="w-16 h-16 text-green-400 mx-auto"></i>
+        </div>
+        <h1 class="hero-title mb-6 reveal">Railway Translation Engine</h1>
+        <div class="hero-underline"></div>
+        <p class="text-2xl text-white/90 mb-4 max-w-3xl mx-auto reveal">Breaking Language Barriers in Public Transportation</p>
+        <p class="text-lg text-white/75 mb-12 max-w-2xl mx-auto reveal">Real-time multilingual announcements powered by AI</p>
+
+        <div class="flex flex-wrap justify-center gap-6 mb-16 reveal">
+          <button onclick="showLoginModal()" class="btn-primary px-10 py-4 rounded-full text-white font-semibold text-lg shadow-2xl flex items-center space-x-3">
+            <i data-lucide="log-in" class="w-5 h-5"></i>
+            <span>Login</span>
+          </button>
+          <button onclick="showSignupModal()" class="glass px-10 py-4 rounded-full text-white font-semibold text-lg shadow-2xl flex items-center space-x-3">
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
+            <span>Sign Up</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto reveal">
+          <div class="glass rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-blue-400">6</div><div class="text-gray-400">Languages</div></div>
+          <div class="glass rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-purple-400">3</div><div class="text-gray-400">Core Modules</div></div>
+          <div class="glass rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-pink-400">∞</div><div class="text-gray-400">Possibilities</div></div>
+          <div class="glass rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-green-400">AI</div><div class="text-gray-400">Powered</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-20 px-6" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); position: relative;">
+      <div class="container mx-auto">
+        <h2 class="text-5xl font-bold text-center mb-16 reveal">
+          <span class="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Powerful Features</span>
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="languages" class="w-10 h-10 mx-auto mb-4 text-blue-400"></i><h3 class="text-2xl font-bold mb-3 text-blue-400">Multi-Language Translation</h3><p>Instant translation across 6 languages: English, Hindi, Kannada, Telugu, Tamil, and French</p></div>
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="volume-2" class="w-10 h-10 mx-auto mb-4 text-purple-400"></i><h3 class="text-2xl font-bold mb-3 text-purple-400">Text-to-Speech</h3><p>Natural-sounding audio announcements with intelligent caching for instant playback</p></div>
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="radio" class="w-10 h-10 mx-auto mb-4 text-pink-400"></i><h3 class="text-2xl font-bold mb-3 text-pink-400">Smart Announcements</h3><p>Pre-built templates for arrivals, departures, delays, and platform changes</p></div>
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="bot" class="w-10 h-10 mx-auto mb-4 text-green-400"></i><h3 class="text-2xl font-bold mb-3 text-green-400">AI Chatbot</h3><p>Gemini-powered assistant for train schedules, delays, and station information</p></div>
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="phone" class="w-10 h-10 mx-auto mb-4 text-yellow-400"></i><h3 class="text-2xl font-bold mb-3 text-yellow-400">IVRS System</h3><p>Interactive voice response with 10 menu options for comprehensive station services</p></div>
+          <div class="feature-card p-8 reveal text-center"><i data-lucide="train" class="w-10 h-10 mx-auto mb-4 text-red-400"></i><h3 class="text-2xl font-bold mb-3 text-red-400">Live Train Tracking</h3><p>Real-time train status, delays, platform info, and intelligent suggestions</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="py-20 px-6" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); position: relative;">
+      <div class="container mx-auto max-w-5xl">
+        <div class="glass rounded-3xl p-12 reveal">
+          <h2 class="text-4xl font-bold mb-8 text-center">
+            <span class="bg-gradient-to-r from-blue-400 to-green-500 bg-clip-text text-transparent">About the Project</span>
+          </h2>
+          <p class="text-gray-300 mb-6 text-lg leading-relaxed text-justify">
+            The Railway Translation Engine is an enterprise-grade, AI-powered multilingual announcement system designed to revolutionize communication in railway stations across India. By eliminating language barriers, our platform ensures that critical travel information reaches every passenger in their preferred language, enhancing accessibility and passenger experience.
+          </p>
+          <p class="text-gray-300 mb-6 text-lg leading-relaxed text-justify">
+            Our system supports six major languages—English, Hindi, Kannada, Telugu, Tamil, and French—providing real-time translation and natural-sounding text-to-speech output. The platform leverages Google's advanced translation APIs and gTTS technology to deliver high-quality, intelligible announcements that maintain clarity across all supported languages.
+          </p>
+          <p class="text-gray-300 mb-8 text-lg leading-relaxed text-justify">
+            Built on a robust Flask backend architecture with a modern, responsive frontend, the Railway Translation Engine integrates multiple intelligent modules: smart announcement templates for arrivals, departures, delays, and platform changes; a Gemini AI-powered chatbot for instant passenger assistance; a comprehensive IVRS system with 10 menu options; live train tracking with real-time delay monitoring; and an intelligent audio caching mechanism that ensures instant playback and optimal performance even during peak hours.
+          </p>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white/5 rounded-xl p-6 border border-white/10">
+              <h3 class="text-xl font-bold text-blue-400 mb-3 flex items-center"><i data-lucide="target" class="w-5 h-5 mr-2"></i>Mission</h3>
+              <p class="text-gray-400 text-justify">To bridge communication gaps in public transportation by providing seamless, multilingual information delivery that empowers every passenger regardless of their linguistic background.</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-6 border border-white/10">
+              <h3 class="text-xl font-bold text-green-400 mb-3 flex items-center"><i data-lucide="eye" class="w-5 h-5 mr-2"></i>Vision</h3>
+              <p class="text-gray-400 text-justify">To become the standard multilingual communication platform for railway stations nationwide, setting new benchmarks in accessibility, efficiency, and passenger satisfaction.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authors -->
+    <section id="team" class="py-20 px-6" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); position: relative;">
+      <div class="container mx-auto">
+        <h2 class="text-5xl font-bold text-center mb-16 reveal">
+          <span class="bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">Meet the Team</span>
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div class="feature-card p-8 reveal text-center">
+            <img src="Jahnu.png" alt="Jahnu Tanai" class="w-24 h-24 mx-auto mb-4 rounded-full object-cover border-2 border-blue-400">
+            <h3 class="text-2xl font-bold mb-2 text-blue-400">Jahnu Tanai</h3>
+            <p class="text-purple-400 font-semibold mb-3">AI/ML Engineer</p>
+            <p class="text-gray-400 text-sm">Translation & Speech Processing</p>
+          </div>
+          <div class="feature-card p-8 reveal text-center">
+            <img src="Navaneeth.png" alt="Navaneeth A D" class="w-24 h-24 mx-auto mb-4 rounded-full object-cover border-2 border-purple-400">
+            <h3 class="text-2xl font-bold mb-2 text-purple-400">Navaneeth A D</h3>
+            <p class="text-pink-400 font-semibold mb-3">Frontend Developer</p>
+            <p class="text-gray-400 text-sm">UI/UX design & User Interface</p>
+          </div>
+          <div class="feature-card p-8 reveal text-center">
+            <img src="Umar.png" alt="Syed Umar" class="w-24 h-24 mx-auto mb-4 rounded-full object-cover border-2 border-pink-400">
+            <h3 class="text-2xl font-bold mb-2 text-pink-400">Syed Umar</h3>
+            <p class="text-red-400 font-semibold mb-3">Backend Developer</p>
+            <p class="text-gray-400 text-sm">Database & Server Infrastructure</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-8 px-6 border-t border-gray-700 text-center">
+      <p class="text-gray-400">Railway Translation Engine © 2025 | Powered by AI</p>
+    </footer>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="glass rounded-3xl p-8 w-full max-w-md mx-4">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold flex-1 text-center">Login</h2>
+        <button onclick="closeLoginModal()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+      </div>
+      <p id="loginError" class="text-red-400 text-sm text-center mb-4 min-h-[20px]"></p>
+      <div class="mb-4">
+        <input id="loginUsername" placeholder="Username" class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="mb-6">
+        <input id="loginPassword" type="password" placeholder="Password" class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="flex space-x-3">
+        <button onclick="login()" class="btn-primary flex-1 px-6 py-3 text-white font-semibold rounded-xl">Login</button>
+        <button onclick="closeLoginModal()" class="glass flex-1 px-6 py-3 text-white font-semibold rounded-xl">Cancel</button>
+      </div>
+      <div class="text-center mt-4">
+        <span class="text-gray-400 text-sm">Don't have an account? </span>
+        <button onclick="switchToSignup()" class="text-blue-400 hover:text-blue-300 text-sm font-semibold">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal -->
+  <div id="signupModal" class="modal">
+    <div class="glass rounded-3xl p-8 w-full max-w-md mx-4">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold flex-1 text-center">Sign Up</h2>
+        <button onclick="closeSignupModal()" class="text-3xl text-gray-400 hover:text-white transition">&times;</button>
+      </div>
+      <p id="signupError" class="text-red-400 text-sm text-center mb-4 min-h-[20px]"></p>
+      <div class="mb-4">
+        <input id="signupUsername" placeholder="Username" required class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="mb-4">
+        <input id="signupPassword" type="password" placeholder="Password" required class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="mb-4">
+        <input id="signupFullName" placeholder="Full Name" required class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="mb-4">
+        <input id="signupEmail" type="email" placeholder="Email" required class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="mb-6">
+        <input id="signupPhone" placeholder="Phone Number" required maxlength="10" class="w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-xl text-white placeholder-gray-500">
+      </div>
+      <div class="flex space-x-3">
+        <button onclick="signup()" class="btn-primary flex-1 px-6 py-3 text-white font-semibold rounded-xl">Sign Up</button>
+        <button onclick="closeSignupModal()" class="glass flex-1 px-6 py-3 text-white font-semibold rounded-xl">Cancel</button>
+      </div>
+      <div class="text-center mt-4">
+        <span class="text-gray-400 text-sm">Already have an account? </span>
+        <button onclick="switchToLogin()" class="text-blue-400 hover:text-blue-300 text-sm font-semibold">Login</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    lucide.createIcons();
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+      lucide.createIcons();
+    }
+  </script>
+
+
+  <script>
+    function scrollToCenter(e, id) {
+      e.preventDefault();
+      const el = document.getElementById(id);
+      const y = el.getBoundingClientRect().top + window.pageYOffset - (window.innerHeight / 2) + (el.offsetHeight / 2);
+      window.scrollTo({top: y, behavior: 'smooth'});
+    }
+
+    function reveal(){
+      document.querySelectorAll('.reveal').forEach(e=>{
+        const t=e.getBoundingClientRect().top;
+        if(t<window.innerHeight-150)e.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll',reveal); reveal();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
